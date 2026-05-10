@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Coach - Premium V2</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030014;
+            --surface: rgba(255, 255, 255, 0.03);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-1: #38bdf8;
+            --accent-2: #818cf8;
+            --accent-3: #c084fc;
+            --gradient-glow: linear-gradient(120deg, var(--accent-1), var(--accent-2), var(--accent-3));
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Ambient Background */
+        .ambient-light {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80vw;
+            height: 80vh;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.15) 0%, rgba(192, 132, 252, 0.05) 40%, transparent 70%);
+            filter: blur(100px);
+            z-index: -1;
+            animation: pulse-glow 10s ease-in-out infinite alternate;
+        }
+
+        .ambient-light-2 {
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 50vw;
+            height: 50vh;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+            animation: float-glow 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        @keyframes float-glow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, 50px); }
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--surface-border);
+            background: rgba(3, 0, 20, 0.5);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--gradient-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(129, 140, 248, 0.4);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gradient-glow);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px var(--accent-2);
+        }
+
+        /* Main Dashboard Area */
+        .dashboard {
+            flex: 1;
+            padding: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        .greeting h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .greeting p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .streak-pill {
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)) padding-box,
+                        var(--gradient-glow) border-box;
+            border: 2px solid transparent;
+            padding: 10px 24px;
+            border-radius: 99px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px -10px rgba(192, 132, 252, 0.3);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Glass Cards */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), 0 0 40px -10px rgba(129, 140, 248, 0.15);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Input Area */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            resize: none;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-2);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: inset 0 0 0 1px var(--accent-2), 0 0 20px rgba(129, 140, 248, 0.1);
+        }
+
+        textarea::placeholder {
+            color: rgba(148, 163, 184, 0.5);
+        }
+
+        .btn-glow {
+            background: var(--gradient-glow);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to right, var(--accent-3), var(--accent-1));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(192, 132, 252, 0.4);
+        }
+
+        .btn-glow:hover::before {
+            opacity: 1;
+        }
+
+        /* Heatmap Advanced */
+        .heatmap-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .heat-cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .heat-cell:hover {
+            transform: scale(1.15) translateY(-2px);
+            z-index: 2;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* The glowing tooltips for heatmap */
+        .heat-cell::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            background: rgba(15, 23, 42, 0.9);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: white;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .heat-cell:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .h-1 { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.3); }
+        .h-2 { background: rgba(129, 140, 248, 0.5); border-color: rgba(129, 140, 248, 0.6); box-shadow: 0 0 15px rgba(129, 140, 248, 0.2); }
+        .h-3 { background: rgba(192, 132, 252, 0.8); border-color: rgba(192, 132, 252, 0.9); box-shadow: 0 0 20px rgba(192, 132, 252, 0.4); }
+        .h-4 { background: var(--gradient-glow); border-color: white; box-shadow: 0 0 25px rgba(255, 255, 255, 0.3); animation: pulse-cell 2s infinite; }
+
+        @keyframes pulse-cell {
+            0% { box-shadow: 0 0 15px rgba(255,255,255,0.2); }
+            50% { box-shadow: 0 0 25px rgba(255,255,255,0.4); }
+            100% { box-shadow: 0 0 15px rgba(255,255,255,0.2); }
+        }
+
+        /* Circular Progress Rings */
+        .progress-group {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--surface-border);
+        }
+
+        .progress-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            padding: 4px; /* ring thickness */
+            background: var(--surface-border);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .ring.r-ex::before { background: conic-gradient(var(--accent-1) 80%, var(--surface-border) 0); }
+        .ring.r-sd::before { background: conic-gradient(var(--accent-2) 60%, var(--surface-border) 0); }
+        .ring.r-bk::before { background: conic-gradient(var(--accent-3) 90%, var(--surface-border) 0); }
+
+        .progress-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .anim-delay-1 { animation: slideUp 0.6s 0.1s ease-out forwards; opacity: 0; }
+        .anim-delay-2 { animation: slideUp 0.6s 0.2s ease-out forwards; opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light"></div>
+    <div class="ambient-light-2"></div>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">✨</div>
+            Coach.ai
+        </div>
+        <nav>
+            <a href="#" class="nav-link active">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 12px;"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Check-in
+            </a>
+            <a href="#" class="nav-link">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 12px;"><path d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                Insights
+            </a>
+            <a href="#" class="nav-link">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 12px;"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Settings
+            </a>
+        </nav>
+    </aside>
+
+    <main class="dashboard">
+        <header class="header-top">
+            <div class="greeting">
+                <h1>Welcome back, Alex.</h1>
+                <p>Your AI drill sergeant is ready for today's briefing.</p>
+            </div>
+            <div class="streak-pill">
+                <span style="font-size: 1.2rem;">🔥</span> 12 Day Streak
+            </div>
+        </header>
+
+        <div class="grid-layout">
+            <!-- Left Column: Check In -->
+            <div class="glass-card anim-delay-1">
+                <div class="card-header">Daily Check-in</div>
+                <div class="input-wrapper">
+                    <textarea placeholder="Report your status... How was your workout? Did you finish the chapter? Be honest."></textarea>
+                </div>
+                <button class="btn-glow">Submit Report</button>
+
+                <div class="progress-group">
+                    <div class="progress-item">
+                        <div class="ring r-ex">80%</div>
+                        <span class="progress-label">Exercise</span>
+                    </div>
+                    <div class="progress-item">
+                        <div class="ring r-sd">60%</div>
+                        <span class="progress-label">Study</span>
+                    </div>
+                    <div class="progress-item">
+                        <div class="ring r-bk">90%</div>
+                        <span class="progress-label">Reading</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Heatmap & Insights -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <div class="glass-card anim-delay-2" style="padding: 2rem;">
+                    <div class="card-header" style="margin-bottom: 1rem;">Consistency Heatmap</div>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Last 4 Weeks</p>
+                    <div class="heatmap-container" id="heatmap"></div>
+                </div>
+
+                <div class="glass-card anim-delay-2" style="padding: 2rem; flex: 1;">
+                    <div class="card-header" style="margin-bottom: 1rem;">Latest Intel</div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--surface-border);">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-1); box-shadow: 0 0 10px var(--accent-1);"></div>
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Yesterday • Mood: Focused</span>
+                        </div>
+                        <p style="font-size: 0.95rem; line-height: 1.5; color: rgba(255,255,255,0.9);">
+                            "Outstanding discipline on those 2 hours of deep work, recruit! However, skipping the cardio is unacceptable. Make it up tomorrow or drop and give me 50!"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Generate random heatmap data with tooltips
+        const heatmap = document.getElementById('heatmap');
+        const levels = ['', 'h-1', 'h-2', 'h-3', 'h-4'];
+        const sentiments = ['Missed', 'Struggling', 'Good', 'Great', 'Crushed it!'];
+        
+        for(let i = 0; i < 28; i++) {
+            const cell = document.createElement('div');
+            // Bias towards better days recently
+            let rand = Math.random();
+            let level = 0;
+            if(i > 20) { // Last week is great
+                level = rand > 0.3 ? (rand > 0.7 ? 4 : 3) : 2;
+            } else {
+                level = Math.floor(rand * 4);
+            }
+            
+            cell.className = `heat-cell ${levels[level]}`;
+            
+            // Set tooltip data
+            const date = new Date();
+            date.setDate(date.getDate() - (27 - i));
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            
+            cell.setAttribute('data-tooltip', `${dateStr} • ${sentiments[level]}`);
+            heatmap.appendChild(cell);
+        }
+    </script>
+</body>
+</html>
